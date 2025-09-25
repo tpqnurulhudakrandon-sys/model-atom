@@ -1,0 +1,321 @@
+<!DOCTYPE html PUBLIC "-//W3C//DTD HTML 4.01//EN" "http://www.w3.org/TR/html4/strict.dtd">
+<html>
+<head>
+  <meta http-equiv="Content-Type" content="text/html; charset=utf-8">
+  <meta http-equiv="Content-Style-Type" content="text/css">
+  <title></title>
+  <meta name="Generator" content="Cocoa HTML Writer">
+  <meta name="CocoaVersion" content="2575.4">
+  <style type="text/css">
+    p.p1 {margin: 0.0px 0.0px 0.0px 0.0px; font: 12.0px Helvetica}
+    p.p2 {margin: 0.0px 0.0px 0.0px 0.0px; font: 12.0px Helvetica; min-height: 14.0px}
+  </style>
+</head>
+<body>
+<p class="p1">&lt;!doctype html&gt;</p>
+<p class="p1">&lt;html lang="en"&gt;</p>
+<p class="p1">&lt;head&gt;</p>
+<p class="p1"><span class="Apple-converted-space">  </span>&lt;meta charset="utf-8" /&gt;</p>
+<p class="p1"><span class="Apple-converted-space">  </span>&lt;meta name="viewport" content="width=device-width,initial-scale=1"&gt;</p>
+<p class="p1"><span class="Apple-converted-space">  </span>&lt;title&gt;Hydrogen Orbital — Isosurface (ψ²) (Point-based approximation)&lt;/title&gt;</p>
+<p class="p1"><span class="Apple-converted-space">  </span>&lt;style&gt;</p>
+<p class="p1"><span class="Apple-converted-space">    </span>html,body{height:100%;margin:0;font-family:Inter,system-ui,Helvetica,Arial}</p>
+<p class="p1"><span class="Apple-converted-space">    </span>#ui{position:absolute;left:12px;top:12px;z-index:20;background:rgba(255,255,255,0.96);padding:12px;border-radius:10px;box-shadow:0 8px 24px rgba(0,0,0,0.12);width:320px}</p>
+<p class="p1"><span class="Apple-converted-space">    </span>label{display:block;font-weight:600;margin-bottom:6px}</p>
+<p class="p1"><span class="Apple-converted-space">    </span>select,input[type=range],button{width:100%;padding:8px;margin-bottom:8px;border-radius:8px;border:1px solid #ddd}</p>
+<p class="p1"><span class="Apple-converted-space">    </span>#canvas{width:100%;height:100%;display:block}</p>
+<p class="p1"><span class="Apple-converted-space">    </span>.small{font-size:13px;color:#444}</p>
+<p class="p1"><span class="Apple-converted-space">    </span>.row{display:flex;gap:8px}</p>
+<p class="p1"><span class="Apple-converted-space">    </span>.row button{flex:1}</p>
+<p class="p1"><span class="Apple-converted-space">    </span>footer{position:absolute;right:12px;bottom:12px;color:#fff;background:rgba(0,0,0,0.6);padding:6px 10px;border-radius:8px;font-size:13px}</p>
+<p class="p1"><span class="Apple-converted-space">  </span>&lt;/style&gt;</p>
+<p class="p2"><br></p>
+<p class="p1"><span class="Apple-converted-space">  </span>&lt;!-- import map for three and examples (unpkg) --&gt;</p>
+<p class="p1"><span class="Apple-converted-space">  </span>&lt;script type="importmap"&gt;</p>
+<p class="p1"><span class="Apple-converted-space">  </span>{</p>
+<p class="p1"><span class="Apple-converted-space">    </span>"imports": {</p>
+<p class="p1"><span class="Apple-converted-space">      </span>"three": "https://unpkg.com/three@0.152.2/build/three.module.js",</p>
+<p class="p1"><span class="Apple-converted-space">      </span>"three/": "https://unpkg.com/three@0.152.2/"</p>
+<p class="p1"><span class="Apple-converted-space">    </span>}</p>
+<p class="p1"><span class="Apple-converted-space">  </span>}</p>
+<p class="p1"><span class="Apple-converted-space">  </span>&lt;/script&gt;</p>
+<p class="p1">&lt;/head&gt;</p>
+<p class="p1">&lt;body&gt;</p>
+<p class="p1"><span class="Apple-converted-space">  </span>&lt;div id="ui"&gt;</p>
+<p class="p1"><span class="Apple-converted-space">    </span>&lt;label for="orbital"&gt;Pilih Orbital (Hydrogen)&lt;/label&gt;</p>
+<p class="p1"><span class="Apple-converted-space">    </span>&lt;select id="orbital"&gt;</p>
+<p class="p1"><span class="Apple-converted-space">      </span>&lt;option value="1s"&gt;1s&lt;/option&gt;</p>
+<p class="p1"><span class="Apple-converted-space">      </span>&lt;option value="2s"&gt;2s&lt;/option&gt;</p>
+<p class="p1"><span class="Apple-converted-space">      </span>&lt;option value="2p0"&gt;2p (m=0)&lt;/option&gt;</p>
+<p class="p1"><span class="Apple-converted-space">      </span>&lt;option value="2p1"&gt;2p (m=±1)&lt;/option&gt;</p>
+<p class="p1"><span class="Apple-converted-space">      </span>&lt;option value="3d0"&gt;3d (m=0)&lt;/option&gt;</p>
+<p class="p1"><span class="Apple-converted-space">    </span>&lt;/select&gt;</p>
+<p class="p2"><br></p>
+<p class="p1"><span class="Apple-converted-space">    </span>&lt;label for="isovalue"&gt;Isovalue (fraction of peak density)&lt;/label&gt;</p>
+<p class="p1"><span class="Apple-converted-space">    </span>&lt;input id="isovalue" type="range" min="0" max="1" step="0.001" value="0.02"&gt;</p>
+<p class="p2"><br></p>
+<p class="p1"><span class="Apple-converted-space">    </span>&lt;label for="resolution"&gt;Grid Resolution (performance)&lt;/label&gt;</p>
+<p class="p1"><span class="Apple-converted-space">    </span>&lt;input id="resolution" type="range" min="24" max="80" step="8" value="48"&gt;</p>
+<p class="p2"><br></p>
+<p class="p1"><span class="Apple-converted-space">    </span>&lt;label for="rotationSpeed"&gt;Rotation Speed&lt;/label&gt;</p>
+<p class="p1"><span class="Apple-converted-space">    </span>&lt;input id="rotationSpeed" type="range" min="0" max="2.5" step="0.01" value="0.4"&gt;</p>
+<p class="p2"><br></p>
+<p class="p1"><span class="Apple-converted-space">    </span>&lt;div class="row"&gt;</p>
+<p class="p1"><span class="Apple-converted-space">      </span>&lt;button id="rebuild"&gt;Rebuild&lt;/button&gt;</p>
+<p class="p1"><span class="Apple-converted-space">      </span>&lt;button id="toggleRot"&gt;Pause Rot&lt;/button&gt;</p>
+<p class="p1"><span class="Apple-converted-space">    </span>&lt;/div&gt;</p>
+<p class="p1"><span class="Apple-converted-space">    </span>&lt;div class="small"&gt;Note: this build uses a &lt;strong&gt;point-based approximation&lt;/strong&gt; of the isosurface (fast, robust). Points are colored by the sign of ψ (phase): blue positive, red negative.&lt;/div&gt;</p>
+<p class="p1"><span class="Apple-converted-space">  </span>&lt;/div&gt;</p>
+<p class="p2"><br></p>
+<p class="p1"><span class="Apple-converted-space">  </span>&lt;canvas id="canvas"&gt;&lt;/canvas&gt;</p>
+<p class="p1"><span class="Apple-converted-space">  </span>&lt;footer&gt;Hydrogen — Isosurface (point approximation) &amp; Phase&lt;/footer&gt;</p>
+<p class="p2"><br></p>
+<p class="p1"><span class="Apple-converted-space">  </span>&lt;script type="module"&gt;</p>
+<p class="p1"><span class="Apple-converted-space">    </span>import * as THREE from 'three';</p>
+<p class="p1"><span class="Apple-converted-space">    </span>import { OrbitControls } from 'three/examples/jsm/controls/OrbitControls.js';</p>
+<p class="p2"><br></p>
+<p class="p1"><span class="Apple-converted-space">    </span>// Scene setup</p>
+<p class="p1"><span class="Apple-converted-space">    </span>const canvas = document.getElementById('canvas');</p>
+<p class="p1"><span class="Apple-converted-space">    </span>const renderer = new THREE.WebGLRenderer({ canvas, antialias:true, alpha:true });</p>
+<p class="p1"><span class="Apple-converted-space">    </span>renderer.setPixelRatio(window.devicePixelRatio);</p>
+<p class="p1"><span class="Apple-converted-space">    </span>renderer.setSize(window.innerWidth, window.innerHeight);</p>
+<p class="p1"><span class="Apple-converted-space">    </span>const scene = new THREE.Scene();</p>
+<p class="p1"><span class="Apple-converted-space">    </span>scene.background = new THREE.Color(0x0b1020);</p>
+<p class="p1"><span class="Apple-converted-space">    </span>const camera = new THREE.PerspectiveCamera(45, window.innerWidth/window.innerHeight, 0.01, 50);</p>
+<p class="p1"><span class="Apple-converted-space">    </span>camera.position.set(0, 1.6, 2.8);</p>
+<p class="p2"><br></p>
+<p class="p1"><span class="Apple-converted-space">    </span>const hemi = new THREE.HemisphereLight(0xffffff, 0x444444, 1.0); scene.add(hemi);</p>
+<p class="p1"><span class="Apple-converted-space">    </span>const dir = new THREE.DirectionalLight(0xffffff, 0.6); dir.position.set(5,10,7); scene.add(dir);</p>
+<p class="p2"><br></p>
+<p class="p1"><span class="Apple-converted-space">    </span>const controls = new OrbitControls(camera, renderer.domElement);</p>
+<p class="p1"><span class="Apple-converted-space">    </span>controls.enableDamping = true;</p>
+<p class="p2"><br></p>
+<p class="p1"><span class="Apple-converted-space">    </span>// UI elements</p>
+<p class="p1"><span class="Apple-converted-space">    </span>const orbitalSel = document.getElementById('orbital');</p>
+<p class="p1"><span class="Apple-converted-space">    </span>const isoInput = document.getElementById('isovalue');</p>
+<p class="p1"><span class="Apple-converted-space">    </span>const resInput = document.getElementById('resolution');</p>
+<p class="p1"><span class="Apple-converted-space">    </span>const speedInput = document.getElementById('rotationSpeed');</p>
+<p class="p1"><span class="Apple-converted-space">    </span>const rebuildBtn = document.getElementById('rebuild');</p>
+<p class="p1"><span class="Apple-converted-space">    </span>const toggleRotBtn = document.getElementById('toggleRot');</p>
+<p class="p2"><br></p>
+<p class="p1"><span class="Apple-converted-space">    </span>// state</p>
+<p class="p1"><span class="Apple-converted-space">    </span>let pointsMesh = null;</p>
+<p class="p1"><span class="Apple-converted-space">    </span>let resolution = parseInt(resInput.value, 10);</p>
+<p class="p1"><span class="Apple-converted-space">    </span>let rotating = true;</p>
+<p class="p1"><span class="Apple-converted-space">    </span>let rotSpeed = parseFloat(speedInput.value);</p>
+<p class="p2"><br></p>
+<p class="p1"><span class="Apple-converted-space">    </span>// grid params</p>
+<p class="p1"><span class="Apple-converted-space">    </span>function gridParams(res) {</p>
+<p class="p1"><span class="Apple-converted-space">      </span>const size = 1.8; // half-extent of grid in atomic units</p>
+<p class="p1"><span class="Apple-converted-space">      </span>const step = (size*2) / (res - 1);</p>
+<p class="p1"><span class="Apple-converted-space">      </span>return { res, size, step };</p>
+<p class="p1"><span class="Apple-converted-space">    </span>}</p>
+<p class="p2"><br></p>
+<p class="p1"><span class="Apple-converted-space">    </span>// --- Hydrogen analytic wavefunctions (in atomic units) ---</p>
+<p class="p1"><span class="Apple-converted-space">    </span>function Y_real(l,m,theta,phi){</p>
+<p class="p1"><span class="Apple-converted-space">      </span>if(l===0 &amp;&amp; m===0) return 0.5/Math.sqrt(Math.PI);</p>
+<p class="p1"><span class="Apple-converted-space">      </span>if(l===1){</p>
+<p class="p1"><span class="Apple-converted-space">        </span>if(m===0) return Math.sqrt(3/(4*Math.PI)) * Math.cos(theta);</p>
+<p class="p1"><span class="Apple-converted-space">        </span>if(Math.abs(m)===1) return Math.sqrt(3/(8*Math.PI)) * Math.sin(theta) * (m&gt;0?Math.cos(phi):Math.sin(phi));</p>
+<p class="p1"><span class="Apple-converted-space">      </span>}</p>
+<p class="p1"><span class="Apple-converted-space">      </span>if(l===2){</p>
+<p class="p1"><span class="Apple-converted-space">        </span>if(m===0) return Math.sqrt(5/(16*Math.PI)) * (3*Math.cos(theta)*Math.cos(theta)-1);</p>
+<p class="p1"><span class="Apple-converted-space">        </span>if(Math.abs(m)===1) return Math.sqrt(15/(4*Math.PI)) * Math.sin(theta)*Math.cos(theta) * (m&gt;0?Math.cos(phi):Math.sin(phi));</p>
+<p class="p1"><span class="Apple-converted-space">        </span>if(Math.abs(m)===2) return Math.sqrt(15/(32*Math.PI)) * Math.sin(theta)*Math.sin(theta) * (m&gt;0?Math.cos(2*phi):Math.sin(2*phi));</p>
+<p class="p1"><span class="Apple-converted-space">      </span>}</p>
+<p class="p1"><span class="Apple-converted-space">      </span>return 0;</p>
+<p class="p1"><span class="Apple-converted-space">    </span>}</p>
+<p class="p2"><br></p>
+<p class="p1"><span class="Apple-converted-space">    </span>function R_nl(n,l,r){</p>
+<p class="p1"><span class="Apple-converted-space">      </span>if(n===1 &amp;&amp; l===0) return 2 * Math.exp(-r);</p>
+<p class="p1"><span class="Apple-converted-space">      </span>if(n===2 &amp;&amp; l===0) return (1/2) * (2 - r) * Math.exp(-r/2);</p>
+<p class="p1"><span class="Apple-converted-space">      </span>if(n===2 &amp;&amp; l===1) return (1/(2*Math.sqrt(6))) * r * Math.exp(-r/2);</p>
+<p class="p1"><span class="Apple-converted-space">      </span>if(n===3 &amp;&amp; l===2) return (1/81) * (r*r) * Math.exp(-r/3);</p>
+<p class="p1"><span class="Apple-converted-space">      </span>return Math.exp(-r);</p>
+<p class="p1"><span class="Apple-converted-space">    </span>}</p>
+<p class="p2"><br></p>
+<p class="p1"><span class="Apple-converted-space">    </span>function psi_value(orbital, x,y,z){</p>
+<p class="p1"><span class="Apple-converted-space">      </span>const r = Math.sqrt(x*x + y*y + z*z);</p>
+<p class="p1"><span class="Apple-converted-space">      </span>const theta = r === 0 ? 0 : Math.acos(z / r);</p>
+<p class="p1"><span class="Apple-converted-space">      </span>const phi = Math.atan2(y, x);</p>
+<p class="p1"><span class="Apple-converted-space">      </span>if(orbital === '1s'){</p>
+<p class="p1"><span class="Apple-converted-space">        </span>const R = R_nl(1,0,r); return R * Y_real(0,0,theta,phi);</p>
+<p class="p1"><span class="Apple-converted-space">      </span>}</p>
+<p class="p1"><span class="Apple-converted-space">      </span>if(orbital === '2s'){</p>
+<p class="p1"><span class="Apple-converted-space">        </span>const R = R_nl(2,0,r); return R * Y_real(0,0,theta,phi);</p>
+<p class="p1"><span class="Apple-converted-space">      </span>}</p>
+<p class="p1"><span class="Apple-converted-space">      </span>if(orbital === '2p0'){</p>
+<p class="p1"><span class="Apple-converted-space">        </span>const R = R_nl(2,1,r); return R * Y_real(1,0,theta,phi);</p>
+<p class="p1"><span class="Apple-converted-space">      </span>}</p>
+<p class="p1"><span class="Apple-converted-space">      </span>if(orbital === '2p1'){</p>
+<p class="p1"><span class="Apple-converted-space">        </span>const R = R_nl(2,1,r); return R * Y_real(1,1,theta,phi);</p>
+<p class="p1"><span class="Apple-converted-space">      </span>}</p>
+<p class="p1"><span class="Apple-converted-space">      </span>if(orbital === '3d0'){</p>
+<p class="p1"><span class="Apple-converted-space">        </span>const R = R_nl(3,2,r); return R * Y_real(2,0,theta,phi);</p>
+<p class="p1"><span class="Apple-converted-space">      </span>}</p>
+<p class="p1"><span class="Apple-converted-space">      </span>return R_nl(1,0,r) * Y_real(0,0,theta,phi);</p>
+<p class="p1"><span class="Apple-converted-space">    </span>}</p>
+<p class="p2"><br></p>
+<p class="p1"><span class="Apple-converted-space">    </span>// build scalar field arrays</p>
+<p class="p1"><span class="Apple-converted-space">    </span>function buildField(orbital, res){</p>
+<p class="p1"><span class="Apple-converted-space">      </span>const {res: R, size, step} = gridParams(res);</p>
+<p class="p1"><span class="Apple-converted-space">      </span>const half = size;</p>
+<p class="p1"><span class="Apple-converted-space">      </span>const fieldArr = new Float32Array(R*R*R);</p>
+<p class="p1"><span class="Apple-converted-space">      </span>const signArr = new Float32Array(R*R*R);</p>
+<p class="p1"><span class="Apple-converted-space">      </span>let maxVal = 0;</p>
+<p class="p1"><span class="Apple-converted-space">      </span>let idx = 0;</p>
+<p class="p1"><span class="Apple-converted-space">      </span>for(let k=0;k&lt;R;k++){</p>
+<p class="p1"><span class="Apple-converted-space">        </span>const z = -half + k*step;</p>
+<p class="p1"><span class="Apple-converted-space">        </span>for(let j=0;j&lt;R;j++){</p>
+<p class="p1"><span class="Apple-converted-space">          </span>const y = -half + j*step;</p>
+<p class="p1"><span class="Apple-converted-space">          </span>for(let i=0;i&lt;R;i++){</p>
+<p class="p1"><span class="Apple-converted-space">            </span>const x = -half + i*step;</p>
+<p class="p1"><span class="Apple-converted-space">            </span>const psi = psi_value(orbital, x, y, z);</p>
+<p class="p1"><span class="Apple-converted-space">            </span>const dens = psi*psi;</p>
+<p class="p1"><span class="Apple-converted-space">            </span>fieldArr[idx] = dens;</p>
+<p class="p1"><span class="Apple-converted-space">            </span>signArr[idx] = psi &gt;= 0 ? 1 : -1;</p>
+<p class="p1"><span class="Apple-converted-space">            </span>if(dens &gt; maxVal) maxVal = dens;</p>
+<p class="p1"><span class="Apple-converted-space">            </span>idx++;</p>
+<p class="p1"><span class="Apple-converted-space">          </span>}</p>
+<p class="p1"><span class="Apple-converted-space">        </span>}</p>
+<p class="p1"><span class="Apple-converted-space">      </span>}</p>
+<p class="p1"><span class="Apple-converted-space">      </span>return {fieldArr, signArr, maxVal};</p>
+<p class="p1"><span class="Apple-converted-space">    </span>}</p>
+<p class="p2"><br></p>
+<p class="p1"><span class="Apple-converted-space">    </span>// Build a point-cloud approximation of the isosurface. This avoids relying on MarchingCubes API differences.</p>
+<p class="p1"><span class="Apple-converted-space">    </span>function makePointIsosurface(fieldArr, signArr, res, isoVal){</p>
+<p class="p1"><span class="Apple-converted-space">      </span>// remove previous</p>
+<p class="p1"><span class="Apple-converted-space">      </span>if(pointsMesh){ scene.remove(pointsMesh); pointsMesh.geometry.dispose(); pointsMesh.material.dispose(); pointsMesh = null; }</p>
+<p class="p2"><br></p>
+<p class="p1"><span class="Apple-converted-space">      </span>const {res: R, size, step} = gridParams(res);</p>
+<p class="p1"><span class="Apple-converted-space">      </span>const half = size;</p>
+<p class="p2"><br></p>
+<p class="p1"><span class="Apple-converted-space">      </span>const positions = [];</p>
+<p class="p1"><span class="Apple-converted-space">      </span>const colors = [];</p>
+<p class="p1"><span class="Apple-converted-space">      </span>const bandStart = Math.max(isoVal * 0.12, 1e-9);</p>
+<p class="p1"><span class="Apple-converted-space">      </span>let band = bandStart;</p>
+<p class="p1"><span class="Apple-converted-space">      </span>// We'll widen band until we find at least some points (avoid empty geometry)</p>
+<p class="p1"><span class="Apple-converted-space">      </span>for(let attempt=0; attempt&lt;6; attempt++){</p>
+<p class="p1"><span class="Apple-converted-space">        </span>positions.length = 0; colors.length = 0;</p>
+<p class="p1"><span class="Apple-converted-space">        </span>for(let idx=0; idx&lt;fieldArr.length; idx++){</p>
+<p class="p1"><span class="Apple-converted-space">          </span>const val = fieldArr[idx];</p>
+<p class="p1"><span class="Apple-converted-space">          </span>if(Math.abs(val - isoVal) &lt;= band){</p>
+<p class="p1"><span class="Apple-converted-space">            </span>// convert idx to i,j,k</p>
+<p class="p1"><span class="Apple-converted-space">            </span>const k = Math.floor(idx / (R*R));</p>
+<p class="p1"><span class="Apple-converted-space">            </span>const rem = idx - k*R*R;</p>
+<p class="p1"><span class="Apple-converted-space">            </span>const j = Math.floor(rem / R);</p>
+<p class="p1"><span class="Apple-converted-space">            </span>const i = rem % R;</p>
+<p class="p1"><span class="Apple-converted-space">            </span>const x = -half + i*step;</p>
+<p class="p1"><span class="Apple-converted-space">            </span>const y = -half + j*step;</p>
+<p class="p1"><span class="Apple-converted-space">            </span>const z = -half + k*step;</p>
+<p class="p1"><span class="Apple-converted-space">            </span>positions.push(x, y, z);</p>
+<p class="p1"><span class="Apple-converted-space">            </span>const sgn = signArr[idx] &gt;= 0 ? 1 : -1;</p>
+<p class="p1"><span class="Apple-converted-space">            </span>const c = sgn &gt;= 0 ? [0.16, 0.6, 1.0] : [1.0, 0.36, 0.36];</p>
+<p class="p1"><span class="Apple-converted-space">            </span>colors.push(c[0], c[1], c[2]);</p>
+<p class="p1"><span class="Apple-converted-space">          </span>}</p>
+<p class="p1"><span class="Apple-converted-space">        </span>}</p>
+<p class="p1"><span class="Apple-converted-space">        </span>if(positions.length &gt; 0) break;</p>
+<p class="p1"><span class="Apple-converted-space">        </span>band *= 2; // widen</p>
+<p class="p1"><span class="Apple-converted-space">      </span>}</p>
+<p class="p2"><br></p>
+<p class="p1"><span class="Apple-converted-space">      </span>// fallback: if still empty, pick top N voxels closest to isoVal</p>
+<p class="p1"><span class="Apple-converted-space">      </span>if(positions.length === 0){</p>
+<p class="p1"><span class="Apple-converted-space">        </span>// compute distances and take top 500</p>
+<p class="p1"><span class="Apple-converted-space">        </span>const diffs = new Float32Array(fieldArr.length);</p>
+<p class="p1"><span class="Apple-converted-space">        </span>for(let i=0;i&lt;fieldArr.length;i++) diffs[i] = Math.abs(fieldArr[i] - isoVal);</p>
+<p class="p1"><span class="Apple-converted-space">        </span>// create index array</p>
+<p class="p1"><span class="Apple-converted-space">        </span>const idxs = new Uint32Array(fieldArr.length);</p>
+<p class="p1"><span class="Apple-converted-space">        </span>for(let i=0;i&lt;idxs.length;i++) idxs[i] = i;</p>
+<p class="p1"><span class="Apple-converted-space">        </span>// partial sort: use simple selection for top K small diffs to avoid heavy sort on large arrays</p>
+<p class="p1"><span class="Apple-converted-space">        </span>const K = Math.min(800, Math.floor(fieldArr.length/200));</p>
+<p class="p1"><span class="Apple-converted-space">        </span>const selected = [];</p>
+<p class="p1"><span class="Apple-converted-space">        </span>for(let s=0;s&lt;K &amp;&amp; s&lt;idxs.length; s++){</p>
+<p class="p1"><span class="Apple-converted-space">          </span>// find min in [s..end)</p>
+<p class="p1"><span class="Apple-converted-space">          </span>let minI = s; let minVal = diffs[idxs[s]];</p>
+<p class="p1"><span class="Apple-converted-space">          </span>for(let t=s+1;t&lt;idxs.length;t++){</p>
+<p class="p1"><span class="Apple-converted-space">            </span>const v = diffs[idxs[t]];</p>
+<p class="p1"><span class="Apple-converted-space">            </span>if(v &lt; minVal){ minVal = v; minI = t; }</p>
+<p class="p1"><span class="Apple-converted-space">          </span>}</p>
+<p class="p1"><span class="Apple-converted-space">          </span>// swap</p>
+<p class="p1"><span class="Apple-converted-space">          </span>const tmp = idxs[s]; idxs[s] = idxs[minI]; idxs[minI] = tmp;</p>
+<p class="p1"><span class="Apple-converted-space">          </span>selected.push(idxs[s]);</p>
+<p class="p1"><span class="Apple-converted-space">        </span>}</p>
+<p class="p1"><span class="Apple-converted-space">        </span>for(const idx of selected){</p>
+<p class="p1"><span class="Apple-converted-space">          </span>const k = Math.floor(idx / (R*R));</p>
+<p class="p1"><span class="Apple-converted-space">          </span>const rem = idx - k*R*R;</p>
+<p class="p1"><span class="Apple-converted-space">          </span>const j = Math.floor(rem / R);</p>
+<p class="p1"><span class="Apple-converted-space">          </span>const i = rem % R;</p>
+<p class="p1"><span class="Apple-converted-space">          </span>const x = -half + i*step;</p>
+<p class="p1"><span class="Apple-converted-space">          </span>const y = -half + j*step;</p>
+<p class="p1"><span class="Apple-converted-space">          </span>const z = -half + k*step;</p>
+<p class="p1"><span class="Apple-converted-space">          </span>positions.push(x,y,z);</p>
+<p class="p1"><span class="Apple-converted-space">          </span>const sgn = signArr[idx] &gt;= 0 ? 1 : -1;</p>
+<p class="p1"><span class="Apple-converted-space">          </span>const c = sgn &gt;= 0 ? [0.16, 0.6, 1.0] : [1.0, 0.36, 0.36];</p>
+<p class="p1"><span class="Apple-converted-space">          </span>colors.push(c[0], c[1], c[2]);</p>
+<p class="p1"><span class="Apple-converted-space">        </span>}</p>
+<p class="p1"><span class="Apple-converted-space">      </span>}</p>
+<p class="p2"><br></p>
+<p class="p1"><span class="Apple-converted-space">      </span>const posArr = new Float32Array(positions);</p>
+<p class="p1"><span class="Apple-converted-space">      </span>const colArr = new Float32Array(colors);</p>
+<p class="p1"><span class="Apple-converted-space">      </span>const geometry = new THREE.BufferGeometry();</p>
+<p class="p1"><span class="Apple-converted-space">      </span>geometry.setAttribute('position', new THREE.BufferAttribute(posArr, 3));</p>
+<p class="p1"><span class="Apple-converted-space">      </span>geometry.setAttribute('color', new THREE.BufferAttribute(colArr, 3));</p>
+<p class="p2"><br></p>
+<p class="p1"><span class="Apple-converted-space">      </span>// point size scaled by grid step</p>
+<p class="p1"><span class="Apple-converted-space">      </span>const material = new THREE.PointsMaterial({ size: Math.max(step*0.6, 0.02), vertexColors:true, sizeAttenuation:true });</p>
+<p class="p1"><span class="Apple-converted-space">      </span>const points = new THREE.Points(geometry, material);</p>
+<p class="p1"><span class="Apple-converted-space">      </span>points.position.set(0,0,0);</p>
+<p class="p1"><span class="Apple-converted-space">      </span>scene.add(points);</p>
+<p class="p1"><span class="Apple-converted-space">      </span>pointsMesh = points;</p>
+<p class="p1"><span class="Apple-converted-space">    </span>}</p>
+<p class="p2"><br></p>
+<p class="p1"><span class="Apple-converted-space">    </span>// build pipeline</p>
+<p class="p1"><span class="Apple-converted-space">    </span>async function build(orbital, res, isoFraction){</p>
+<p class="p1"><span class="Apple-converted-space">      </span>// compute field</p>
+<p class="p1"><span class="Apple-converted-space">      </span>const {fieldArr, signArr, maxVal} = buildField(orbital, res);</p>
+<p class="p1"><span class="Apple-converted-space">      </span>const isoVal = Math.max(isoFraction * maxVal, 1e-12);</p>
+<p class="p1"><span class="Apple-converted-space">      </span>makePointIsosurface(fieldArr, signArr, res, isoVal);</p>
+<p class="p1"><span class="Apple-converted-space">    </span>}</p>
+<p class="p2"><br></p>
+<p class="p1"><span class="Apple-converted-space">    </span>// animation loop</p>
+<p class="p1"><span class="Apple-converted-space">    </span>let lastTime = performance.now();</p>
+<p class="p1"><span class="Apple-converted-space">    </span>function animate(time){</p>
+<p class="p1"><span class="Apple-converted-space">      </span>requestAnimationFrame(animate);</p>
+<p class="p1"><span class="Apple-converted-space">      </span>const dt = (time - lastTime)/1000; lastTime = time;</p>
+<p class="p1"><span class="Apple-converted-space">      </span>controls.update();</p>
+<p class="p1"><span class="Apple-converted-space">      </span>if(rotating &amp;&amp; pointsMesh){ pointsMesh.rotation.y += rotSpeed * dt; }</p>
+<p class="p1"><span class="Apple-converted-space">      </span>renderer.render(scene, camera);</p>
+<p class="p1"><span class="Apple-converted-space">    </span>}</p>
+<p class="p1"><span class="Apple-converted-space">    </span>requestAnimationFrame(animate);</p>
+<p class="p2"><br></p>
+<p class="p1"><span class="Apple-converted-space">    </span>// UI handlers</p>
+<p class="p1"><span class="Apple-converted-space">    </span>async function rebuild(){</p>
+<p class="p1"><span class="Apple-converted-space">      </span>rebuildBtn.disabled = true; rebuildBtn.innerText = 'Building...';</p>
+<p class="p1"><span class="Apple-converted-space">      </span>await new Promise(r =&gt; setTimeout(r, 30));</p>
+<p class="p1"><span class="Apple-converted-space">      </span>try{</p>
+<p class="p1"><span class="Apple-converted-space">        </span>const orb = orbitalSel.value;</p>
+<p class="p1"><span class="Apple-converted-space">        </span>resolution = parseInt(resInput.value, 10);</p>
+<p class="p1"><span class="Apple-converted-space">        </span>const iso = parseFloat(isoInput.value);</p>
+<p class="p1"><span class="Apple-converted-space">        </span>await build(orb, resolution, iso);</p>
+<p class="p1"><span class="Apple-converted-space">      </span>}catch(err){ console.error(err); }</p>
+<p class="p1"><span class="Apple-converted-space">      </span>rebuildBtn.disabled = false; rebuildBtn.innerText = 'Rebuild';</p>
+<p class="p1"><span class="Apple-converted-space">    </span>}</p>
+<p class="p2"><br></p>
+<p class="p1"><span class="Apple-converted-space">    </span>rebuildBtn.addEventListener('click', ()=&gt;{ rebuild(); });</p>
+<p class="p1"><span class="Apple-converted-space">    </span>orbitalSel.addEventListener('change', ()=&gt;{ rebuild(); });</p>
+<p class="p1"><span class="Apple-converted-space">    </span>resInput.addEventListener('change', ()=&gt;{ rebuild(); });</p>
+<p class="p1"><span class="Apple-converted-space">    </span>isoInput.addEventListener('input', ()=&gt;{ rebuild(); });</p>
+<p class="p1"><span class="Apple-converted-space">    </span>speedInput.addEventListener('input', ()=&gt;{ rotSpeed = parseFloat(speedInput.value); });</p>
+<p class="p1"><span class="Apple-converted-space">    </span>toggleRotBtn.addEventListener('click', ()=&gt;{ rotating = !rotating; toggleRotBtn.innerText = rotating ? 'Pause Rot' : 'Resume Rot'; });</p>
+<p class="p2"><br></p>
+<p class="p1"><span class="Apple-converted-space">    </span>// initial build</p>
+<p class="p1"><span class="Apple-converted-space">    </span>rebuild();</p>
+<p class="p2"><br></p>
+<p class="p1"><span class="Apple-converted-space">    </span>// resize handler</p>
+<p class="p1"><span class="Apple-converted-space">    </span>window.addEventListener('resize', ()=&gt;{ renderer.setSize(window.innerWidth, window.innerHeight); camera.aspect = window.innerWidth/window.innerHeight; camera.updateProjectionMatrix(); });</p>
+<p class="p2"><br></p>
+<p class="p1"><span class="Apple-converted-space">  </span>&lt;/script&gt;</p>
+<p class="p1">&lt;/body&gt;</p>
+<p class="p1">&lt;/html&gt;</p>
+</body>
+</html>
